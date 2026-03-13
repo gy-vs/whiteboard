@@ -1,5 +1,5 @@
 /*
- * 模态框样式（预留，当前项目未使用模态框）
+ * 模态框样式
  */
 
 .modal {
@@ -13,6 +13,7 @@
     z-index: var(--z-modal);
     align-items: center;
     justify-content: center;
+    animation: fadeIn 0.2s ease;
 }
 
 .modal.active {
@@ -27,4 +28,66 @@
     max-width: 90%;
     max-height: 90%;
     overflow: auto;
+    animation: slideIn 0.3s ease;
+}
+
+/* 确认弹窗样式 */
+.modal-confirm {
+    width: 400px;
+    max-width: 90vw;
+}
+
+.modal-header {
+    padding: 20px 24px 16px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.modal-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text-primary);
+    margin: 0;
+}
+
+.modal-body {
+    padding: 24px;
+}
+
+.modal-body p {
+    margin: 0;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+}
+
+.modal-footer {
+    padding: 16px 24px 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    border-top: 1px solid var(--color-border);
+}
+
+.modal-footer .btn {
+    min-width: 80px;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
