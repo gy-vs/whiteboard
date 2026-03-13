@@ -1,0 +1,167 @@
+/*
+ * 画布核心样式
+ */
+
+.canvas-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-canvas-bg);
+    background-image:
+        linear-gradient(var(--color-canvas-grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--color-canvas-grid) 1px, transparent 1px);
+    background-size: 20px 20px;
+    background-position: center center;
+    cursor: default;
+    /* 增强区域分隔 - 明显的视觉区分 */
+    border: 1px solid var(--color-divider);
+    box-shadow: inset 0 0 30px rgba(0,0,0,0.08);
+}
+
+.canvas-wrapper {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2000px;
+    height: 1200px;
+    background: white;
+    /* 增强画布卡片视觉区分 */
+    box-shadow: var(--shadow-xl);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--color-canvas-border);
+}
+
+/* 主画布 */
+#mainCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    display: block;
+}
+
+/* 临时绘制层（用于预览笔迹） */
+#tempCanvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: auto; /* 需要接收鼠标事件 */
+    cursor: crosshair;
+    display: block;
+}
+
+/* 选择控制层 */
+.selection-handles {
+    position: absolute;
+    border: 1px dashed var(--color-primary);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.1);
+    z-index: 10; /* 提高层级，确保在手柄之上 */
+    pointer-events: none; /* 容器不接收事件，但子元素可以 */
+    /* 初始隐藏 */
+    display: none;
+}
+
+.selection-handles.active {
+    display: block;
+}
+
+.selection-handles.active {
+    display: block;
+}
+
+.handle {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border: 1px solid var(--color-primary);
+    border-radius: 50%;
+    pointer-events: auto !important; /* 强制启用，确保可以接收事件 */
+    z-index: 11; /* 确保在手柄容器之上 */
+    transition: transform 0.1s;
+    cursor: default;
+}
+
+.handle:hover {
+    background: var(--color-primary);
+    transform: scale(1.2);
+    box-shadow: var(--shadow-md);
+}
+
+.handle:active {
+    transform: scale(1.1);
+    box-shadow: var(--shadow-sm);
+}
+
+.handle:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+/* 手柄位置 */
+.handle-nw { top: -5px; left: -5px; cursor: nwse-resize; }
+.handle-n  { top: -5px; left: 50%; margin-left: -5px; cursor: ns-resize; }
+.handle-ne { top: -5px; right: -5px; cursor: nesw-resize; }
+.handle-w  { top: 50%; left: -5px; margin-top: -5px; cursor: ew-resize; }
+.handle-e  { top: 50%; right: -5px; margin-top: -5px; cursor: ew-resize; }
+.handle-sw { bottom: -5px; left: -5px; cursor: nesw-resize; }
+.handle-s  { bottom: -5px; left: 50%; margin-left: -5px; cursor: ns-resize; }
+.handle-se { bottom: -5px; right: -5px; cursor: nwse-resize; }
+
+/* 旋转手柄 */
+.handle-rotate {
+    top: -24px;
+    left: 50%;
+    margin-left: -5px;
+    cursor: grab;
+    background: var(--color-success);
+    border-color: var(--color-success);
+}
+
+.handle-rotate:active {
+    cursor: grabbing;
+}
+
+.handle-rotate::after {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 4px;
+    width: 1px;
+    height: 14px;
+    background: var(--color-primary);
+    pointer-events: none;
+}
+
+/* 缩放控制栏 - 增强视觉区分 */
+.zoom-controls {
+    position: absolute;
+    bottom: var(--spacing-lg);
+    left: var(--spacing-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-sm);
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-bg-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    box-shadow: var(--shadow-lg);
+    z-index: 10;
+    /* 增强区域分隔 */
+    backdrop-filter: blur(8px);
+}
+
+.zoom-value {
+    min-width: 48px;
+    text-align: center;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    font-family: var(--font-mono);
+    color: var(--color-text-secondary);
+}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Canvas Whiteboard - 智能白板</title>
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/toolbar.css">
+    <link rel="stylesheet" href="css/canvas.css">
+    <link rel="stylesheet" href="css/toast.css">
+    <link rel="stylesheet" href="css/modal.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app">
+        <!-- 顶部导航栏 -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z" fill="currentColor"/>
+                        <path d="M20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z" fill="currentColor"/>
+                    </svg>
+                    <span class="logo-text">Canvas Whiteboard</span>
+                </div>
+            </div>
+            <div class="header-center">
+                <span class="project-name">未命名画布</span>
+            </div>
+            <div class="header-right">
+                <button class="btn btn-ghost" id="btnUndo" title="撤销">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 10h10a5 5 0 0 1 5 5v2"/>
+                        <path d="M3 10l4-4"/>
+                        <path d="M3 10l4 4"/>
+                    </svg>
+                </button>
+                <button class="btn btn-ghost" id="btnRedo" title="重做">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 10H11a5 5 0 0 0-5 5v2"/>
+                        <path d="M21 10l-4-4"/>
+                        <path d="M21 10l-4 4"/>
+                    </svg>
+                </button>
+                <div class="divider-v"></div>
+                <button class="btn btn-ghost" id="btnClear" title="清空画布">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 6h18"/>
+                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                        <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    </svg>
+                </button>
+                <button class="btn btn-primary" id="btnExport">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                        <polyline points="7 10 12 15 17 10"/>
+                        <line x1="12" y1="15" x2="12" y2="3"/>
+                    </svg>
+                    <span>导出</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主体区域 -->
+        <main class="app-main">
+            <!-- 左侧工具栏 -->
+            <aside class="toolbar-left">
+                <div class="tool-group">
+                    <button class="tool-btn" id="toolSelect" data-tool="select" title="选择工具">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 3l7.07 16.97 2.51-7.39 7.39-2.51L3 3z"/>
+                            <path d="M13 13l6 6"/>
+                        </svg>
+                        <span class="tool-label">选择</span>
+                    </button>
+                    <button class="tool-btn active" id="toolPen" data-tool="pen" title="画笔">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 19l7-7 3 3-7 7-3-3z"/>
+                            <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/>
+                            <path d="M2 2l7.586 7.586"/>
+                            <circle cx="11" cy="11" r="2"/>
+                        </svg>
+                        <span class="tool-label">画笔</span>
+                    </button>
+                    <button class="tool-btn" id="toolEraser" data-tool="eraser" title="橡皮擦">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 20H7L3 16c-.8-.8-.8-2 0-2.8L13.8 2.4c.8-.8 2-.8 2.8 0l5 5c.8.8.8 2 0 2.8L12 20"/>
+                            <path d="M18 8L8 18"/>
+                        </svg>
+                        <span class="tool-label">橡皮擦</span>
+                    </button>
+                </div>
+            </aside>
+
+            <!-- 画布区域 -->
+            <div class="canvas-container">
+                <div class="canvas-wrapper" id="canvasWrapper">
+                    <canvas id="mainCanvas"></canvas>
+                    <canvas id="tempCanvas"></canvas>
+                    <!-- 选择控制手柄层 -->
+                    <div class="selection-handles" id="selectionHandles" style="display: none;">
+                        <div class="handle handle-rotate" data-handle="rotate" title="旋转"></div>
+                        <div class="handle handle-nw" data-handle="nw" title="缩放"></div>
+                        <div class="handle handle-ne" data-handle="ne" title="缩放"></div>
+                        <div class="handle handle-sw" data-handle="sw" title="缩放"></div>
+                        <div class="handle handle-se" data-handle="se" title="缩放"></div>
+                        <div class="handle handle-n" data-handle="n" title="缩放"></div>
+                        <div class="handle handle-s" data-handle="s" title="缩放"></div>
+                        <div class="handle handle-e" data-handle="e" title="缩放"></div>
+                        <div class="handle handle-w" data-handle="w" title="缩放"></div>
+                    </div>
+                </div>
+                <!-- 缩放控制 -->
+                <div class="zoom-controls">
+                    <button class="btn btn-ghost btn-sm" id="btnZoomOut" title="缩小">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            <line x1="8" y1="11" x2="14" y2="11"/>
+                        </svg>
+                    </button>
+                    <span class="zoom-value" id="zoomValue">100%</span>
+                    <button class="btn btn-ghost btn-sm" id="btnZoomIn" title="放大">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8"/>
+                            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                            <line x1="11" y1="8" x2="11" y2="14"/>
+                            <line x1="8" y1="11" x2="14" y2="11"/>
+                        </svg>
+                    </button>
+                    <button class="btn btn-ghost btn-sm" id="btnZoomReset" title="重置缩放">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                            <path d="M3 3v5h5"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 右侧属性面板 -->
+            <aside class="toolbar-right">
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">画笔设置</h3>
+                    </div>
+                    <div class="panel-body">
+                        <!-- 颜色选择 -->
+                        <div class="property-group">
+                            <label class="property-label">颜色</label>
+                            <div class="color-picker-wrapper">
+                                <input type="color" id="strokeColor" value="#1a1a2e" class="color-input">
+                                <div class="color-presets">
+                                    <button class="color-preset active" data-color="#1a1a2e" style="background: #1a1a2e" title="深蓝灰"></button>
+                                    <button class="color-preset" data-color="#e94560" style="background: #e94560" title="红色"></button>
+                                    <button class="color-preset" data-color="#0f3460" style="background: #0f3460" title="深蓝"></button>
+                                    <button class="color-preset" data-color="#16c79a" style="background: #16c79a" title="青绿"></button>
+                                    <button class="color-preset" data-color="#f9a825" style="background: #f9a825" title="橙色"></button>
+                                    <button class="color-preset" data-color="#2563eb" style="background: #2563eb" title="蓝色"></button>
+                                    <button class="color-preset" data-color="#ff6b6b" style="background: #ff6b6b" title="珊瑚红"></button>
+                                    <button class="color-preset" data-color="#4ecdc4" style="background: #4ecdc4" title="青色"></button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 线宽设置 -->
+                        <div class="property-group">
+                            <label class="property-label">
+                                线宽
+                                <span class="property-value" id="strokeWidthValue">3px</span>
+                            </label>
+                            <input type="range" id="strokeWidth" min="1" max="20" value="3" class="range-input">
+                            <div class="stroke-presets">
+                                <button class="stroke-preset" data-width="1" title="细线">
+                                    <span style="height: 1px"></span>
+                                </button>
+                                <button class="stroke-preset active" data-width="3" title="中等">
+                                    <span style="height: 3px"></span>
+                                </button>
+                                <button class="stroke-preset" data-width="6" title="粗线">
+                                    <span style="height: 6px"></span>
+                                </button>
+                                <button class="stroke-preset" data-width="10" title="特粗">
+                                    <span style="height: 10px"></span>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- 透明度设置 -->
+                        <div class="property-group">
+                            <label class="property-label">
+                                透明度
+                                <span class="property-value" id="strokeOpacityValue">100%</span>
+                            </label>
+                            <input type="range" id="strokeOpacity" min="10" max="100" value="100" class="range-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="panelEraser" style="display: none;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">橡皮擦设置</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="property-group">
+                            <label class="property-label">
+                                大小
+                                <span class="property-value" id="eraserSizeValue">20px</span>
+                            </label>
+                            <input type="range" id="eraserSize" min="5" max="100" value="20" class="range-input">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel" id="panelSelection" style="display: none;">
+                    <div class="panel-header">
+                        <h3 class="panel-title">选中对象</h3>
+                    </div>
+                    <div class="panel-body">
+                        <div class="property-group">
+                            <label class="property-label">
+                                旋转角度
+                                <span class="property-value" id="rotationValue">0°</span>
+                            </label>
+                            <input type="range" id="rotationAngle" min="-180" max="180" value="0" class="range-input">
+                        </div>
+                        <div class="property-group">
+                            <label class="property-label">
+                                缩放比例
+                                <span class="property-value" id="scaleValue">100%</span>
+                            </label>
+                            <input type="range" id="scaleRatio" min="25" max="400" value="100" class="range-input">
+                        </div>
+                        <div class="action-group">
+                            <button class="btn btn-secondary btn-block" id="btnDeleteSelected">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 6h18"/>
+                                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                                    <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                </svg>
+                                删除选中
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Toast 容器 -->
+        <div class="toast-container" id="toastContainer"></div>
+    </div>
+
+    <!-- 脚本加载 -->
+    <script src="js/utils/math.js"></script>
+    <script src="js/utils/dom.js"></script>
+    <script src="js/utils/toast.js"></script>
+    <script src="js/core/Point.js"></script>
+    <script src="js/core/Stroke.js"></script>
+    <script src="js/core/HistoryManager.js"></script>
+    <script src="js/tools/BaseTool.js"></script>
+    <script src="js/tools/PenTool.js"></script>
+    <script src="js/tools/EraserTool.js"></script>
+    <script src="js/tools/SelectTool.js"></script>
+    <script src="js/canvas/CanvasRenderer.js"></script>
+    <script src="js/canvas/Whiteboard.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

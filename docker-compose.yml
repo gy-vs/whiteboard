@@ -1,0 +1,9 @@
+services:
+  whiteboard:
+    build:
+      context: ./frontend-admin
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    container_name: canvas-whiteboard
+    restart: always
