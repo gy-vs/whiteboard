@@ -121,9 +121,9 @@ function bindUIEvents(whiteboard) {
     });
 
     document.getElementById('btnClear').addEventListener('click', () => {
-        if (confirm('确定要清空画布吗？此操作可以撤销。')) {
+        showConfirmModal('确定要清空画布吗？此操作可以撤销。', () => {
             whiteboard.clear();
-        }
+        });
     });
 
     // 导出功能
@@ -215,4 +215,41 @@ function bindUIEvents(whiteboard) {
     if (canvasWrapper) {
         canvasWrapper.style.transformOrigin = 'center center';
     }
+}
+
+function showConfirmModal(message, onConfirm) {
+    const modal = document.getElementById('confirmModal');
+    const modalMessage = document.getElementById('modalMessage');
+    const confirmBtn = document.getElementById('modalConfirm');
+    const cancelBtn = document.getElementById('modalCancel');
+    const closeBtn = document.getElementById('modalClose');
+
+    modalMessage.textContent = message;
+    modal.classList.add('active');
+
+    function closeModal() {
+        modal.classList.remove('active');
+        cleanup();
+    }
+
+    function handleConfirm() {
+        if (onConfirm) onConfirm();
+        closeModal();
+    }
+
+    function cleanup() {
+        confirmBtn.removeEventListener('click', handleConfirm);
+        cancelBtn.removeEventListener('click', closeModal);
+        closeBtn.removeEventListener('click', closeModal);
+    }
+
+    confirmBtn.addEventListener('click', handleConfirm);
+    cancelBtn.addEventListener('click', closeModal);
+    closeBtn.addEventListener('click', closeModal);
+
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    }, { once: true });
 }
