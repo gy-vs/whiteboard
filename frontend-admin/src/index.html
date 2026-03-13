@@ -161,6 +161,11 @@
                                     <button class="color-preset" data-color="#2563eb" style="background: #2563eb" title="蓝色"></button>
                                     <button class="color-preset" data-color="#ff6b6b" style="background: #ff6b6b" title="珊瑚红"></button>
                                     <button class="color-preset" data-color="#4ecdc4" style="background: #4ecdc4" title="青色"></button>
+                                    <button class="color-preset" data-color="#8b5cf6" style="background: #8b5cf6" title="紫罗兰"></button>
+                                    <button class="color-preset" data-color="#f472b6" style="background: #f472b6" title="粉红"></button>
+                                    <button class="color-preset" data-color="#10b981" style="background: #10b981" title="翠绿"></button>
+                                    <button class="color-preset" data-color="#f59e0b" style="background: #f59e0b" title="琥珀色"></button>
+                                    <button class="color-preset" data-color="#64748b" style="background: #64748b" title="蓝灰色"></button>
                                 </div>
                             </div>
                         </div>
@@ -248,6 +253,26 @@
 
         <!-- Toast 容器 -->
         <div class="toast-container" id="toastContainer"></div>
+
+        <!-- 确认模态框 -->
+        <div class="modal" id="confirmModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 class="modal-title">提示</h3>
+                    <button class="modal-close" id="modalClose">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body" id="modalMessage"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="modalCancel">取消</button>
+                    <button class="btn btn-primary" id="modalConfirm">确定</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- 脚本加载 -->
