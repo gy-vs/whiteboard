@@ -161,6 +161,11 @@
                                     <button class="color-preset" data-color="#2563eb" style="background: #2563eb" title="蓝色"></button>
                                     <button class="color-preset" data-color="#ff6b6b" style="background: #ff6b6b" title="珊瑚红"></button>
                                     <button class="color-preset" data-color="#4ecdc4" style="background: #4ecdc4" title="青色"></button>
+                                    <button class="color-preset" data-color="#8b5cf6" style="background: #8b5cf6" title="紫色"></button>
+                                    <button class="color-preset" data-color="#ec4899" style="background: #ec4899" title="粉色"></button>
+                                    <button class="color-preset" data-color="#6366f1" style="background: #6366f1" title="靛蓝"></button>
+                                    <button class="color-preset" data-color="#f59e0b" style="background: #f59e0b" title="琥珀色"></button>
+                                    <button class="color-preset" data-color="#84cc16" style="background: #84cc16" title="石灰绿"></button>
                                 </div>
                             </div>
                         </div>
@@ -248,6 +253,22 @@
 
         <!-- Toast 容器 -->
         <div class="toast-container" id="toastContainer"></div>
+
+        <!-- 自定义确认弹窗 -->
+        <div class="modal" id="confirmModal">
+            <div class="modal-content modal-confirm">
+                <div class="modal-header">
+                    <h3 class="modal-title">确认操作</h3>
+                </div>
+                <div class="modal-body">
+                    <p id="confirmMessage">确定要执行此操作吗？</p>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="btnConfirmCancel">取消</button>
+                    <button class="btn btn-primary" id="btnConfirmOk">确定</button>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- 脚本加载 -->

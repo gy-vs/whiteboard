@@ -26,9 +26,55 @@ document.addEventListener('DOMContentLoaded', () => {
     document.addEventListener('keypress', blockAllShortcuts, true);
     document.addEventListener('keyup', blockAllShortcuts, true);
 
+    // 初始化自定义确认弹窗
+    initConfirmModal();
+
     // 绑定 UI 事件
     bindUIEvents(whiteboard);
 });
+
+// 自定义确认弹窗
+let confirmCallback = null;
+
+function initConfirmModal() {
+    const modal = document.getElementById('confirmModal');
+    const btnCancel = document.getElementById('btnConfirmCancel');
+    const btnOk = document.getElementById('btnConfirmOk');
+
+    // 关闭弹窗
+    const closeModal = () => {
+        modal.classList.remove('active');
+        confirmCallback = null;
+    };
+
+    // 取消按钮
+    btnCancel.addEventListener('click', closeModal);
+
+    // 确定按钮
+    btnOk.addEventListener('click', () => {
+        if (confirmCallback) {
+            confirmCallback(true);
+        }
+        closeModal();
+    });
+
+    // 点击遮罩层关闭
+    modal.addEventListener('click', (e) => {
+        if (e.target === modal) {
+            closeModal();
+        }
+    });
+}
+
+// 显示确认弹窗
+function showConfirm(message, callback) {
+    const modal = document.getElementById('confirmModal');
+    const messageEl = document.getElementById('confirmMessage');
+    
+    messageEl.textContent = message;
+    confirmCallback = callback;
+    modal.classList.add('active');
+}
 
 function bindUIEvents(whiteboard) {
     // 工具切换（仅通过按钮点击）
@@ -121,9 +167,11 @@ function bindUIEvents(whiteboard) {
     });
 
     document.getElementById('btnClear').addEventListener('click', () => {
-        if (confirm('确定要清空画布吗？此操作可以撤销。')) {
-            whiteboard.clear();
-        }
+        showConfirm('确定要清空画布吗？此操作可以撤销。', (confirmed) => {
+            if (confirmed) {
+                whiteboard.clear();
+            }
+        });
     });
 
     // 导出功能
